@@ -7,6 +7,8 @@ import {
     isValidDateString, nepalToday, nepalNowTime, dayOfWeek, addDays, MAX_ADVANCE_DAYS, CANCEL_CUTOFF_HOURS,
      slotStartAsDate, BOOKING_CUTOFF_MINUTES
 } from "../utils/dateUtils.js";
+import Payment from "../models/Payment.js";
+import Futsal from "../models/Futsal.js";
 
 const MAX_SLOTS = 5;
 const HOLD_MINUTES = 10;
@@ -187,12 +189,62 @@ const cancelBooking = async (req, res, next) => {
         );
 
         if (!updated) {
-            return next(createHttpError(409, "Booking status changed, please try again!"));
-        }
+        return next(createHttpError(409, "Booking status changed, please try again!"));
+    }
 
-        res.status(200).json({ success: true, message: "Booking cancelled!" });
+
+        let refundOwed = false;
+
+        if (booking.status === "confirmed") {
+        const refunded = await Payment.findOneAndUpdate(
+        { booking: booking._id, status: "completed" },
+        { status: "refund_pending" }
+        );
+         refundOwed = Boolean(refunded);
+        }
+         else {
+        await Payment.updateMany(
+        { booking: booking._id, status: "pending" },
+        { status: "failed" }
+        );
+    }   
+
+        res.status(200).json({
+        success: true,
+        message: refundOwed
+        ? "Booking cancelled. Your refund is being processed."
+        : "Booking cancelled!",
+        });
+
     } catch (error) {
         next(error);
     }
 };
+
+
+const getBookingById = async (req, res, next) => {
+    try{
+        
+
+
+
+    }
+    catch(error){
+        next(error);
+    }   
+
+}
+
+
+const getVendorBookign = async (req, res, next) => {
+    try{
+
+    }
+    catch(error){
+        next(error);
+    }
+}
+
+
+
 export { createBooking, getMyBookings, cancelBooking };

@@ -10,6 +10,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import bookingRoutes from "./routes/bookingRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 
 
@@ -17,7 +18,6 @@ dotenv.config();
 const app = express();
 
 await connectDB();
-
 
 app.use(cors({
     origin: true,
@@ -32,6 +32,8 @@ app.use("/api/futsals", futsalRoutes);
 app.use("/api/courts", courtRoutes);
 app.use("/api/timeslots", timeslotRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/payments", paymentRoutes);
+
 
 const PORT = config.port;
 
