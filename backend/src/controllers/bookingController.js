@@ -9,6 +9,7 @@ import {
 } from "../utils/dateUtils.js";
 import Payment from "../models/Payment.js";
 import Futsal from "../models/Futsal.js";
+import completeFinishedBookings from "../utils/completeBookings.js";
 
 const MAX_SLOTS = 5;
 const HOLD_MINUTES = 10;
@@ -70,7 +71,7 @@ const createBooking = async (req, res, next) => {
     if (slots.some((s) => slotStartAsDate(date, s.startTime).getTime() < earliest)) {
     return next(createHttpError(400, "Bookings close 1 hour before the slot starts!"));
     }
-    // 8. build the slot snapshots and the total, all from database data
+    
     const sorted = [...slots].sort((a, b) => a.startTime.localeCompare(b.startTime));
 
     const bookedSlots = await Promise.all(
@@ -84,7 +85,6 @@ const createBooking = async (req, res, next) => {
 
     const totalPrice = bookedSlots.reduce((sum, s) => sum + s.price, 0);
 
-// 9. free up abandoned holds, then create
     await Booking.updateMany(
         { status: "pending", expiresAt: { $lt: new Date() } },
         { status: "expired" }
@@ -127,6 +127,8 @@ const getMyBookings = async (req, res, next) => {
             { status: "pending", expiresAt: { $lt: new Date() } },
             { status: "expired" }
         );
+
+        await completeFinishedBookings();
 
         const filter = { user: req.user._id };
         if (req.query.status !== undefined) {
@@ -224,10 +226,39 @@ const cancelBooking = async (req, res, next) => {
 
 const getBookingById = async (req, res, next) => {
     try{
+       const { id } = req.params; 
+         if (!mongoose.Types.ObjectId.isValid(id)) {
+            return next(createHttpError(400, "Invalid booking id!"));
+        }
+
+        await Booking.updateMany(
+            { status: "pending", expiresAt: { $lt: new Date() } },
+            { status: "expired" }
+        );
+
+        await completeFinishedBookings();
         
+        const booking = await Booking.findById(id)
+            .populate("futsal", "name city address owner")
+            .populate("court", "name")
+            .populate("user", "name phone");
+
+        if (!booking || !booking.futsal || !booking.court || !booking.user) {
+            return next(createHttpError(404, "Booking not found!"));
+        }
+
+        const isBookingCustomer = booking.user._id.toString() === req.user._id.toString();
+        const isFutsalOwner = booking.futsal.owner.toString() === req.user._id.toString();
+
+        if (!isBookingCustomer && !isFutsalOwner) {
+            return next(createHttpError(403, "You are not authorized to view this booking!"));
+        }   
+    
+        const data = booking.toObject();
+        delete data.futsal.owner;
 
 
-
+        res.status(200).json({ success: true, data: data });
     }
     catch(error){
         next(error);
@@ -236,15 +267,53 @@ const getBookingById = async (req, res, next) => {
 }
 
 
-const getVendorBookign = async (req, res, next) => {
-    try{
+const getVendorBookings = async (req, res, next) => {
+    try {
+        await Booking.updateMany(
+            { status: "pending", expiresAt: { $lt: new Date() } },
+            { status: "expired" }
+        );
+        await completeFinishedBookings();
 
-    }
-    catch(error){
+        const futsalIds = await Futsal.find({ owner: req.user._id }).distinct("_id");
+        const filter = { futsal: { $in: futsalIds } };
+
+        const { futsal, court, date, status } = req.query;
+
+        if (futsal !== undefined) {
+            if (!futsalIds.some((id) => id.toString() === String(futsal))) {
+                return next(createHttpError(403, "Not your futsal!"));
+            }
+            filter.futsal = String(futsal);
+        }
+        if (court !== undefined) {
+            if (!mongoose.Types.ObjectId.isValid(String(court))) {
+                return next(createHttpError(400, "Invalid court id!"));
+            }
+            filter.court = String(court);
+        }
+        if (date !== undefined) {
+            if (!isValidDateString(date)) {
+                return next(createHttpError(400, "date must be a valid YYYY-MM-DD!"));
+            }
+            filter.date = date;
+        }
+        if (status !== undefined) {
+            filter.status = String(status);
+        }
+
+        const bookings = await Booking.find(filter)
+            .populate("futsal", "name city")
+            .populate("court", "name")
+            .populate("user", "name phone")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({ success: true, data: bookings });
+    } catch (error) {
         next(error);
     }
-}
+};
 
 
 
-export { createBooking, getMyBookings, cancelBooking };
+export { createBooking, getMyBookings, cancelBooking, getVendorBookings, getBookingById };

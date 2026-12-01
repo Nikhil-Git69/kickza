@@ -31,3 +31,8 @@ export const CANCEL_CUTOFF_HOURS = 6;
 
 export const slotStartAsDate = (dateStr, timeStr) =>
     new Date(`${dateStr}T${timeStr}:00+05:45`);
+
+export const slotEndAsDate = (dateStr, timeStr) =>
+    new Date(`${dateStr}T${timeStr}:00+05:45`);
+
+
