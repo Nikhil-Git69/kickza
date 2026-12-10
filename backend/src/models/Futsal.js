@@ -13,6 +13,14 @@ const futsalSchema = new mongoose.Schema(
             required: true,
             index: true,
         },
+        images: {
+            type: [String],
+            default: [],
+            validate: {
+                validator: (arr) => arr.length <= 3,
+                message: "A futsal can have at most 3 images",
+            },
+        },
         isActive: { type: Boolean, default: true },
     },
     { timestamps: true }
