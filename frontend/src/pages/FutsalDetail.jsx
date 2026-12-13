@@ -45,7 +45,7 @@ function FutsalDetail() {
             </Link>
 
             <div className="mt-3 overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm">
-                <div className="bg-gradient-to-br from-orange-500 to-orange-700 px-6 py-8 text-white">
+                <div className="bg-linear-to-br from-orange-500 to-orange-700 px-6 py-8 text-white">
                     <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
                         {futsal.city}
                     </span>

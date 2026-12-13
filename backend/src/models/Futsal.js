@@ -14,7 +14,7 @@ const futsalSchema = new mongoose.Schema(
             index: true,
         },
         images: {
-            type: [String],
+            type: [{ url: { type: String, required: true }, publicId: { type: String, required: true }, _id: false }],
             default: [],
             validate: {
                 validator: (arr) => arr.length <= 3,

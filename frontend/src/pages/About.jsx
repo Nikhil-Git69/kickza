@@ -25,7 +25,7 @@ function About() {
   return (
     <div>
       <section className="max-w-5xl mx-auto px-4 pt-4">
-        <div className="rounded-3xl bg-gradient-to-br from-orange-500 to-orange-700 text-white px-8 py-14">
+        <div className="rounded-3xl bg-linear-to-br from-orange-500 to-orange-700 text-white px-8 py-14">
           <p className="text-xs font-semibold tracking-widest text-orange-100">ABOUT US</p>
           <h1 className="mt-2 text-4xl md:text-5xl font-extrabold leading-tight">
             Futsal, made

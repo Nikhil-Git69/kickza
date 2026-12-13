@@ -23,6 +23,11 @@ const errorHandler = (err, req, res, next) => {
         message = "Internal server error";
     }
 
+    if (err.name === "MulterError") {
+    statusCode = 400;
+    message = err.message;
+}
+
     return res.status(statusCode).json({
         statusCode,
         message,

@@ -10,6 +10,9 @@ const config = Object.freeze({
     esewaPaymentUrl: process.env.ESEWA_PAYMENT_URL,
     esewaStatusUrl: process.env.ESEWA_STATUS_URL,
     clientUrl: process.env.CLIENT_URL,
+    cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    cloudinaryApiKey: process.env.CLOUDINARY_API_KEY,
+    cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET,
 })
 
 export default config
