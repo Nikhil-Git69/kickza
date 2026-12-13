@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { CITIES } from "../utils/cities";
+import ImagePicker from "./ImagePicker";
 
 const inputClass = "border border-gray-300 rounded-lg px-3 py-2 w-full";
 
-function FutsalForm({ initial, submitLabel, onSubmit, onCancel, clearOnSuccess }) {
+function FutsalForm({ initial, existingImages = [], submitLabel, onSubmit, onCancel, clearOnSuccess }) {
     const [form, setForm] = useState(initial);
+    const [files, setFiles] = useState([]);
+    const [removed, setRemoved] = useState([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
 
@@ -16,8 +19,10 @@ function FutsalForm({ initial, submitLabel, onSubmit, onCancel, clearOnSuccess }
         e.preventDefault();
         setBusy(true);
         setError("");
-        onSubmit(form)
+        onSubmit(form, files, removed)
             .then(() => {
+                setFiles([]);
+                setRemoved([]);
                 if (clearOnSuccess) setForm(initial);
             })
             .catch((err) => setError(err.message))
@@ -37,10 +42,17 @@ function FutsalForm({ initial, submitLabel, onSubmit, onCancel, clearOnSuccess }
                 </select>
             </div>
             <textarea name="description" placeholder="Description (optional)" value={form.description} onChange={handleChange} rows={3} className={inputClass} />
+            <ImagePicker
+                existing={existingImages}
+                files={files}
+                removed={removed}
+                onFiles={setFiles}
+                onRemoved={setRemoved}
+            />
             {error && <p className="text-red-600 text-sm">{error}</p>}
             <div className="flex gap-2">
-                <button type="submit" disabled={busy} className="bg-orange-600 text-white px-5 py-2 rounded-lg hover:bg-orange-700 disabled:opacity-50">
-                    {busy ? "Saving..." : submitLabel}
+                <button type="submit" disabled={busy} className="bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50">
+                    {busy ? (files.length ? "Uploading..." : "Saving...") : submitLabel}
                 </button>
                 {onCancel && (
                     <button type="button" onClick={onCancel} className="border px-5 py-2 rounded-lg hover:bg-gray-100">

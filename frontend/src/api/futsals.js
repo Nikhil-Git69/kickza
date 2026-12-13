@@ -5,8 +5,18 @@ export const getFutsals = (city) =>
 export const getFutsalById = (id) => api(`/futsals/${id}`);
 export const getCourtsByFutsal = (futsalId) => api(`/courts/courtsByFutsal/${futsalId}`);
 export const getMyFutsals = () => api("/futsals/my-futsals");
-export const createFutsal = (body) => api("/futsals", { method: "POST", body });
-export const updateFutsal = (id, body) => api(`/futsals/${id}`, { method: "PUT", body });
+const toFormData = (fields, files = [], removeImages = []) => {
+  const data = new FormData();
+  Object.entries(fields).forEach(([key, value]) => data.append(key, value));
+  files.forEach((file) => data.append("images", file));
+  removeImages.forEach((publicId) => data.append("removeImages", publicId));
+  return data;
+};
+
+export const createFutsal = (fields, files) =>
+  api("/futsals", { method: "POST", body: toFormData(fields, files) });
+export const updateFutsal = (id, fields, files, removeImages) =>
+  api(`/futsals/${id}`, { method: "PUT", body: toFormData(fields, files, removeImages) });
 export const deleteFutsal = (id) => api(`/futsals/${id}`, { method: "DELETE" });
 export const createCourt = (body) => api("/courts", { method: "POST", body });
 export const updateCourt = (id, body) => api(`/courts/${id}`, { method: "PUT", body });

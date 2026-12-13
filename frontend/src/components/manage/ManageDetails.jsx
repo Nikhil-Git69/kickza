@@ -6,8 +6,8 @@ function ManageDetails({ futsal, onChanged, onDeleted }) {
     const [saved, setSaved] = useState(false);
     const [error, setError] = useState("");
 
-    const handleUpdate = (form) =>
-        updateFutsal(futsal._id, form).then(() => {
+    const handleUpdate = (form, files, removed) =>
+        updateFutsal(futsal._id, form, files, removed).then(() => {
             setSaved(true);
             return onChanged();
         });
@@ -36,6 +36,7 @@ function ManageDetails({ futsal, onChanged, onDeleted }) {
                             city: futsal.city,
                         }}
                         submitLabel="Save changes"
+                        existingImages={futsal.images || []}
                         onSubmit={handleUpdate}
                     />
                 </div>

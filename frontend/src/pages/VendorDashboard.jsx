@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getMyFutsals, createFutsal } from "../api/futsals";
 import FutsalForm from "../components/FutsalForm";
 import Loading from "../components/Loading";
+import FutsalImage from "../components/FutsalImage";
 
 const EMPTY = { name: "", description: "", address: "", city: "" };
 
@@ -22,8 +23,8 @@ function VendorDashboard() {
         load();
     }, []);
 
-    const handleCreate = (form) =>
-        createFutsal(form).then(() => {
+    const handleCreate = (form, files) =>
+        createFutsal(form, files).then(() => {
             setShowForm(false);
             return load();
         });
@@ -69,13 +70,16 @@ function VendorDashboard() {
                     <li key={f._id}>
                         <Link
                             to={`/vendor/futsals/${f._id}`}
-                            className="block h-full bg-white border border-gray-200 rounded-xl shadow-sm p-5 hover:shadow-md hover:border-orange-500"
+                            className="block h-full overflow-hidden bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md hover:border-orange-500"
                         >
-                            <h2 className="font-semibold text-lg text-orange-700">{f.name}</h2>
-                            <p className="text-gray-600 text-sm">
-                                {f.address}, {f.city}
-                            </p>
-                            <p className="mt-3 text-sm text-orange-700">Manage courts and slots &rarr;</p>
+                            <FutsalImage src={f.images?.[0]?.url} alt={f.name} className="h-36" />
+                            <div className="p-5">
+                                <h2 className="font-semibold text-lg text-orange-700">{f.name}</h2>
+                                <p className="text-gray-600 text-sm">
+                                    {f.address}, {f.city}
+                                </p>
+                                <p className="mt-3 text-sm text-orange-700">Manage courts and slots &rarr;</p>
+                            </div>
                         </Link>
                     </li>
                 ))}

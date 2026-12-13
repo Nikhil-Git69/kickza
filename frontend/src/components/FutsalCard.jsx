@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPriceRange } from "../api/futsals";
+import FutsalImage from "./FutsalImage";
 
 function FutsalCard({ futsal: f }) {
     const [price, setPrice] = useState(undefined);
@@ -13,9 +14,7 @@ function FutsalCard({ futsal: f }) {
 
     return (
         <li className="bg-white border border-orange-100 rounded-2xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow flex flex-col">
-            <div className="h-40 bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center text-6xl font-extrabold text-white/90">
-                {f.name[0]?.toUpperCase()}
-            </div>
+            <FutsalImage src={f.images?.[0]?.url} alt={f.name} className="h-44" />
 
             <div className="p-5 flex flex-col flex-1">
                 <h2 className="font-bold text-lg text-gray-900">{f.name}</h2>
