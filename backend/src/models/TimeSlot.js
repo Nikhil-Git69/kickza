@@ -32,7 +32,7 @@ const timeslotSchema = new mongoose.Schema(
         days: {
             type: [Number],
             required: true, 
-            default: [0, 1, 2, 3, 4, 5, 6],   //0 is sunday and 6 is saturday
+            default: [0, 1, 2, 3, 4, 5, 6],  
             validate: {
                 validator: (arr) =>
                 arr.length > 0 &&
